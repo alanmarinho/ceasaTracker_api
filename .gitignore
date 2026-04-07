@@ -1,0 +1,8 @@
+node_modules
+.env
+dist
+/src/generated/prisma
+/assets/channels_photos
+/assets/user_photos
+/files
+/logs

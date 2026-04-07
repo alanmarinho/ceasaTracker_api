@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider           = "mysql"
+  url                = env("DATABASE_URL")
+  shadowDatabaseUrl  = env("SHADOW_DATABASE_URL")
+}
+
+model ceasa {
+  id_ceasa   Int       @id @default(autoincrement())
+  estado     String    @db.Char(2)
+  cidade     String    @db.VarChar(100)
+  nome       String    @db.VarChar(150)
+  endereco   String?   @db.Text
+  active     Boolean   @default(true)
+  created_at DateTime  @default(now()) @db.Timestamp(0)
+  updated_at DateTime  @default(now()) @updatedAt @db.Timestamp(0)
+
+  telefones  telefones_ceasa[]
+  images     images_ceasa[]
+  feiras     feira[]
+  produtos   produtos[]
+  config     config_ceasa?
+}
+
+model telefones_ceasa {
+  id_telefone Int    @id @default(autoincrement())
+  telefone    String @db.VarChar(20)
+
+  id_ceasa Int
+  ceasa    ceasa @relation(fields: [id_ceasa], references: [id_ceasa], onDelete: Cascade)
+}
+
+model images_ceasa {
+  id_imagem  Int      @id @default(autoincrement())
+  path       String   @db.VarChar(255)
+  nome       String   @db.VarChar(150)
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamp(0)
+
+  id_ceasa Int
+  ceasa    ceasa @relation(fields: [id_ceasa], references: [id_ceasa], onDelete: Cascade)
+}
+
+model feira {
+  id_feira   Int      @id @default(autoincrement())
+  data       DateTime @db.Date
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamp(0)
+
+  id_ceasa Int
+  ceasa    ceasa @relation(fields: [id_ceasa], references: [id_ceasa], onDelete: Cascade)
+
+  tabelas  tabela[]
+  produtos produtos[]
+
+  @@unique([id_ceasa, data], name: "uq_ceasa_data")
+}
+
+model tabela {
+  id_tabela   Int      @id @default(autoincrement())
+  path        String   @db.VarChar(255)
+  data        DateTime @db.Date
+  hash        String   @db.VarChar(255)
+  tabela_nome String   @db.VarChar(255)
+  created_at  DateTime @default(now()) @db.Timestamp(0)
+  updated_at  DateTime @default(now()) @updatedAt @db.Timestamp(0)
+
+  id_feira Int
+  feira    feira @relation(fields: [id_feira], references: [id_feira], onDelete: Cascade)
+
+  produtos produtos[]
+}
+
+model produtos {
+  id_produto    Int       @id @default(autoincrement())
+  data          DateTime  @db.Date
+  produto_nome  String?   @db.VarChar(150)
+  tabela_nome   String?   @db.VarChar(150)
+  preco_minimo  Decimal?  @db.Decimal(10, 2)
+  preco_medio   Decimal?  @db.Decimal(10, 2)
+  preco_maximo  Decimal?  @db.Decimal(10, 2)
+  situacao      String?   @db.VarChar(50)
+  procedencia   Json?
+  active        Boolean   @default(false)
+  medida_unidade String?   @db.VarChar(50)
+  created_at    DateTime  @default(now()) @db.Timestamp(0)
+  updated_at    DateTime  @default(now()) @updatedAt @db.Timestamp(0)
+
+  id_feira  Int
+  id_tabela Int
+  id_ceasa  Int
+
+  feira   feira   @relation(fields: [id_feira], references: [id_feira], onDelete: Cascade)
+  tabela  tabela  @relation(fields: [id_tabela], references: [id_tabela], onDelete: Cascade)
+  ceasa   ceasa   @relation(fields: [id_ceasa], references: [id_ceasa], onDelete: Cascade)
+}
+
+model config_ceasa {
+  id_config_ceasa Int      @id @default(autoincrement())
+  tabelas         Json?
+  dias_scrap      String   @db.VarChar(100)
+  hora_scrap      DateTime @db.Time(0)
+  active          Boolean  @default(true)
+  created_at      DateTime @default(now()) @db.Timestamp(0)
+  updated_at      DateTime @default(now()) @updatedAt @db.Timestamp(0)
+
+  id_ceasa Int  @unique
+  ceasa    ceasa @relation(fields: [id_ceasa], references: [id_ceasa], onDelete: Cascade)
+}
