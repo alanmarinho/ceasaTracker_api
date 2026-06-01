@@ -3,7 +3,39 @@ import { Request, Response } from 'express';
 import { ErrorReturn } from '@returns/errorReturn';
 import { SuccessReturn } from '@returns/sucessReturn';
 import Prisma from '@tools/prisma';
+import {connectRedis} from '@utils/redis';
 class Ceasas {
+
+  destaques = async (req: Request, res: Response) => {
+    try {
+      const redis = await connectRedis();
+
+      const cached = await redis.get('ceasaTracker:destaques');
+
+      if (!cached) {
+        return ErrorReturn({
+          res,
+          status: 503,
+          msg: 'Cache ainda não disponível.',
+        });
+      }
+
+      return SuccessReturn({
+        msg: 'Dados destaque.',
+        res,
+        status: 200,
+        data: JSON.parse(cached),
+      });
+    } catch (err) {
+      return ErrorReturn({
+        res,
+        status: 500,
+        msg: 'Erro interno do servidor.',
+        error: err,
+      });
+    }
+  };
+
   get_ceasas = async (req: Request, res: Response) => {
     try {
       const { id_ceasa } = req.params;
